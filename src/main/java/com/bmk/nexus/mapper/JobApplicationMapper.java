@@ -21,11 +21,9 @@ public interface JobApplicationMapper {
     List<JobApplicationResponseDto> toResponseDto(List<JobApplication> jobApplications);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "user", source = "user")
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntity(
             UpdateJobApplicationRequestDto requestDto,
-            User user,
             @MappingTarget JobApplication jobApplication
     );
 }

@@ -28,53 +28,57 @@ public class JobApplicationService {
     }
 
 
-    private User getUserOrThrow(Long id) {
+    private User getUserOrThrow(String email) {
 
-        return userRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(
-                        "User with ID %d not found".formatted(id)
-                ));
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
     }
 
-    private JobApplication getJobApplicationOrThrow(Long id) {
+    private JobApplication getJobApplicationForUserOrThrow(Long id, Long userId) {
 
-        return jobApplicationRepository.findById(id)
+        return jobApplicationRepository
+                .findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new JobApplicationNotFoundException(
-                        "Job application with ID %d not found".formatted(id)
+                        "Job application not found"
                 ));
     }
 
-    public JobApplication createJobApplication(CreateJobApplicationRequestDto requestDto) {
+    public JobApplication createJobApplication(CreateJobApplicationRequestDto requestDto, String email) {
 
-        User user = getUserOrThrow(requestDto.getUserId());
-
+        User user = getUserOrThrow(email);
         JobApplication jobApplication = jobApplicationMapper.toEntity(requestDto, user);
 
         return jobApplicationRepository.save(jobApplication);
     }
 
-    public JobApplication getJobApplicationById(Long id) {
+    public JobApplication getJobApplicationForUser(Long id, String email) {
 
-        return getJobApplicationOrThrow(id);
+        User user = getUserOrThrow(email);
+
+        return getJobApplicationForUserOrThrow(id, user.getId());
     }
 
-    public List<JobApplication> getAllJobApplications() {
+    public List<JobApplication> getJobApplicationsForUser(String email) {
 
-        return jobApplicationRepository.findAll();
+        User user = getUserOrThrow(email);
+
+        return jobApplicationRepository.findAllByUserId(user.getId());
     }
 
-    public JobApplication updateJobApplication(Long id, UpdateJobApplicationRequestDto requestDto) {
+    public JobApplication updateJobApplication(Long id, UpdateJobApplicationRequestDto requestDto, String email) {
 
-        JobApplication jobApplication = getJobApplicationOrThrow(id);
-        User user = getUserOrThrow(requestDto.getUserId());
+        User user = getUserOrThrow(email);
+        JobApplication jobApplication = getJobApplicationForUserOrThrow(id, user.getId());
 
-        jobApplicationMapper.updateEntity(requestDto, user, jobApplication);
+        jobApplicationMapper.updateEntity(requestDto, jobApplication);
 
         return jobApplicationRepository.save(jobApplication);
     }
 
-    public void deleteJobApplication(Long id) {
-        JobApplication jobApplication = getJobApplicationOrThrow(id);
+    public void deleteJobApplication(Long id, String email) {
+
+        User user = getUserOrThrow(email);
+        JobApplication jobApplication = getJobApplicationForUserOrThrow(id, user.getId());
 
         jobApplicationRepository.delete(jobApplication);
     }

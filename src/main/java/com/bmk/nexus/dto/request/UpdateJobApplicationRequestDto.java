@@ -27,6 +27,4 @@ public class UpdateJobApplicationRequestDto {
     private String applicationUrl;
 
     private LocalDate appliedDate;
-
-    private Long userId;
 }

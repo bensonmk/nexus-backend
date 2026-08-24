@@ -32,6 +32,4 @@ public class CreateJobApplicationRequestDto {
 
     @NotNull
     private LocalDate appliedDate;
-
-    private Long userId;
 }
