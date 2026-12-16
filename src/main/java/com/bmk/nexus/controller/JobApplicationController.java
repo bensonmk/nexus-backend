@@ -7,7 +7,6 @@ import com.bmk.nexus.entity.JobApplication;
 import com.bmk.nexus.mapper.JobApplicationMapper;
 import com.bmk.nexus.service.JobApplicationService;
 import jakarta.validation.Valid;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -19,18 +18,29 @@ import java.util.List;
 @RequestMapping("/api/job-applications")
 public class JobApplicationController {
 
+
     private final JobApplicationService jobApplicationService;
     private final JobApplicationMapper jobApplicationMapper;
 
-    public JobApplicationController(JobApplicationService jobApplicationService, JobApplicationMapper jobApplicationMapper) {
+    public JobApplicationController(
+            JobApplicationService jobApplicationService,
+            JobApplicationMapper jobApplicationMapper
+    ) {
         this.jobApplicationService = jobApplicationService;
         this.jobApplicationMapper = jobApplicationMapper;
     }
 
     @PostMapping
-    public JobApplicationResponseDto createJobApplication(@Valid @RequestBody CreateJobApplicationRequestDto requestDto, Authentication authentication) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public JobApplicationResponseDto createJobApplication(
+            @Valid @RequestBody CreateJobApplicationRequestDto requestDto,
+            Authentication authentication
+    ) {
 
-        JobApplication jobApplication = jobApplicationService.createJobApplication(requestDto, authentication.getName());
+        JobApplication jobApplication = jobApplicationService.createJobApplication(
+                requestDto,
+                authentication.getName()
+        );
 
         return jobApplicationMapper.toResponseDto(jobApplication);
     }
@@ -46,16 +56,23 @@ public class JobApplicationController {
     @GetMapping
     public List<JobApplicationResponseDto> getJobApplications(Authentication authentication) {
 
-        List<JobApplication> jobApplications = jobApplicationService
-                .getJobApplicationsForUser(authentication.getName());
+        List<JobApplication> jobApplications = jobApplicationService.getJobApplicationsForUser(authentication.getName());
 
         return jobApplicationMapper.toResponseDto(jobApplications);
     }
 
     @PatchMapping("/{id}")
-    public JobApplicationResponseDto updateJobApplication(@PathVariable Long id, @Valid @RequestBody UpdateJobApplicationRequestDto requestDto, Authentication authentication) {
+    public JobApplicationResponseDto updateJobApplication(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateJobApplicationRequestDto requestDto,
+            Authentication authentication
+    ) {
 
-        JobApplication jobApplication = jobApplicationService.updateJobApplication(id, requestDto, authentication.getName());
+        JobApplication jobApplication = jobApplicationService.updateJobApplication(
+                id,
+                requestDto,
+                authentication.getName()
+        );
 
         return jobApplicationMapper.toResponseDto(jobApplication);
     }
