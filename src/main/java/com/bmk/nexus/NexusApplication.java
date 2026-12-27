@@ -9,16 +9,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @SpringBootApplication
 public class NexusApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(NexusApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(NexusApplication.class, args);
+    }
 
-
-	@Bean
-	CommandLineRunner generatePasswordHash(PasswordEncoder passwordEncoder) {
-		return args -> {
-			String hash = passwordEncoder.encode("123456");
-			System.out.println(hash);
-		};
-	}
 }
